@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EKOLOKO WORLD – בדיקת משחק</title>
+  <style>
+    body { margin: 0; background: #10243a; color: #fff; font-family: Arial, sans-serif; text-align: center; }
+    main { max-width: 1000px; margin: 32px auto; padding: 16px; }
+    h1 { margin-bottom: 8px; }
+    p { color: #d8e6f2; line-height: 1.6; }
+    #game { width: min(960px, 100%); height: 600px; margin: 20px auto; background: #071321; }
+    object { width: 100%; height: 100%; }
+  </style>
+  <script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
+</head>
+<body>
+  <main>
+    <h1>EKOLOKO WORLD</h1>
+    <p>דף בדיקה לטעינת לקוח המשחק המקורי. בשלב הזה אנחנו בודקים אם קובץ המשחק נטען בדפדפן.</p>
+    <div id="game">
+      <object data="ekoloko/shell.swf" type="application/x-shockwave-flash" width="960" height="600">
+        <p>לא ניתן לטעון את קובץ המשחק בדפדפן הזה.</p>
+      </object>
+    </div>
+    <p>אם המשחק נטען אך לא מתחבר, נצטרך לבדוק ולהקים שרת תואם בנפרד.</p>
+  </main>
+</body>
+</html>
