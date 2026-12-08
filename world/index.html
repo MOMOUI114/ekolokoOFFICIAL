@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EKOLOKO WORLD — Green Valley</title>
+<style>
+:root{--ink:#25452e;--glass:rgba(255,255,255,.88);--green:#70bd37;--deep:#24763d;--gold:#f4c84b}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Arial,sans-serif;color:var(--ink);background:#8fd3e4}
+#game{position:relative;width:100%;height:100%;isolation:isolate;background:linear-gradient(#83c8d2 0 25%,#a9dc76 25% 100%)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.topbar{position:absolute;top:14px;right:18px;left:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}
+.brand,.stats,.profile{background:var(--glass);border:2px solid rgba(255,255,255,.8);box-shadow:0 5px 18px #214a3440;border-radius:22px;padding:10px 16px;backdrop-filter:blur(8px);pointer-events:auto}
+.brand{font-weight:900;font-size:clamp(17px,2vw,25px);color:#23733a;text-shadow:0 1px white}.brand small{display:block;font-size:10px;letter-spacing:2px;color:#668d55}
+.stats{display:flex;gap:18px;font-weight:800}.stat{white-space:nowrap}.stat span{color:#9b7511;margin-left:5px}
+.profile{display:flex;align-items:center;gap:9px;font-weight:bold}.face{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#ffdb8b;border:2px solid white;font-size:24px}
+.panel{position:absolute;background:var(--glass);border:2px solid #fff;border-radius:18px;box-shadow:0 6px 20px #214a3433;backdrop-filter:blur(8px)}
+.quest{top:88px;right:18px;width:220px;padding:13px}.panel h3{margin:0 0 8px;font-size:15px;color:#26733c}.quest p{margin:5px 0;font-size:12px;line-height:1.45}.progress{height:8px;border-radius:10px;background:#dbe9d2;overflow:hidden;margin-top:9px}.progress i{display:block;width:35%;height:100%;background:linear-gradient(90deg,#83c83c,#39a65a);border-radius:10px}
+.online{top:88px;left:18px;padding:10px 14px;font-size:12px;font-weight:bold}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#52c56a;margin-left:7px;box-shadow:0 0 0 4px #52c56a22}
+.bottom{position:absolute;bottom:14px;right:50%;transform:translateX(50%);width:min(760px,calc(100% - 28px));display:flex;align-items:center;gap:8px;padding:9px;background:rgba(235,250,255,.86);border:2px solid #fff;border-radius:25px;box-shadow:0 7px 22px #1b493d44;backdrop-filter:blur(10px)}
+.tool{width:46px;height:46px;flex:0 0 46px;border:0;border-radius:50%;background:linear-gradient(#83c6e9,#3d91c5);box-shadow:inset 0 2px 0 #ffffffaa,0 3px 5px #275c7440;color:white;font-size:21px;cursor:pointer}.tool:hover{filter:brightness(1.08);transform:translateY(-2px)}.tool.active{background:linear-gradient(#a8db67,#4caa4c)}
+.chat{height:42px;display:flex;flex:1;min-width:70px;gap:6px}.chat input{min-width:0;flex:1;border:0;border-radius:18px;background:#fff;padding:0 14px;font-size:14px;outline:2px solid transparent}.chat input:focus{outline-color:#8acb62}.send{border:0;border-radius:16px;padding:0 15px;background:#e9b93d;color:#61470d;font-weight:bold;cursor:pointer}
+.hint{position:absolute;bottom:83px;right:50%;transform:translateX(50%);padding:7px 13px;border-radius:16px;background:#fff9;font-size:12px;white-space:nowrap}
+.toast{position:absolute;top:75px;right:50%;transform:translate(50%,-10px);opacity:0;background:#fff;border-radius:20px;padding:10px 18px;box-shadow:0 5px 20px #2344;color:#315d35;font-weight:bold;transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translate(50%,0)}
+@media(max-width:650px){.quest{display:none}.stats{gap:8px;padding:8px;font-size:12px}.profile{padding:6px 9px}.brand{padding:8px 10px}.bottom{gap:5px;padding:6px}.tool{width:38px;height:38px;flex-basis:38px;font-size:17px}.tool.hide-mobile{display:none}.hint{font-size:10px;bottom:65px}}
+</style>
+</head>
+<body>
+<div id="game">
+<canvas id="world" aria-label="עולם המשחק"></canvas>
+<header class="topbar">
+  <div class="brand">EKOLOKO WORLD <small>GREEN VALLEY · BETA</small></div>
+  <div class="stats"><div class="stat"><span>🪙</span> 2,170</div><div class="stat"><span>⭐</span> 38</div></div>
+  <div class="profile"><div class="face">🧑🏻</div><span>Moonlight</span></div>
+</header>
+<section class="panel quest"><h3>🌿 המשימה היומית</h3><p><b>חוקרי העמק</b></p><p>מצאו 3 פרחים נדירים ברחבי העמק.</p><div class="progress"><i></i></div><p id="questProgress">נאספו 0 מתוך 3 פרחים</p></section>
+<div class="panel online"><span class="dot"></span><span id="onlineCount">12</span> חברים בעולם</div>
+<div class="toast" id="toast">ברוכים הבאים לעמק הירוק!</div>
+<div class="hint">זוזו עם החצים או WASD · לחצו על פרחים כדי לאסוף 🌼</div>
+<nav class="bottom" aria-label="כלי משחק">
+  <button class="tool" data-action="map" title="מפה">🗺️</button>
+  <button class="tool" data-action="friends" title="חברים">👥</button>
+  <button class="tool" data-action="bag" title="תיק">🎒</button>
+  <button class="tool" data-action="quests" title="משימות">📜</button>
+  <form class="chat" id="chatForm"><input id="chatInput" maxlength="90" placeholder="כתבו משהו לחברים בעמק..." autocomplete="off"><button class="send">שליחה</button></form>
+  <button class="tool hide-mobile" data-action="emote" title="שלום">👋</button>
+</nav>
+</div>
+<script>
+(()=>{
+const canvas=document.getElementById('world'),ctx=canvas.getContext('2d');
+let W=0,H=0,dpr=1,player={x:0,y:0,face:1},keys={},flowers=[],collected=0,toastTimer;
+const npcs=[
+ {x:.23,y:.53,name:'Noya',emoji:'👧🏻',color:'#e96b70',say:'איזה יום יפה!'},
+ {x:.38,y:.66,name:'Lior',emoji:'🧒🏽',color:'#e6b64d',say:'מי בא לחקור?'},
+ {x:.67,y:.52,name:'Tuki',emoji:'🧑🏼',color:'#5c9bd4',say:'מצאתי פרח!'},
+ {x:.78,y:.68,name:'Mika',emoji:'👩🏻',color:'#a875d1',say:'היי Moonlight!'},
+ {x:.54,y:.39,name:'Ari',emoji:'🧑🏻',color:'#6dbb70',say:'ברוכים הבאים לעמק'}
+];
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=canvas.clientWidth;H=canvas.clientHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);if(!player.x){player.x=W*.5;player.y=H*.62}flowers=Array.from({length:9},(_,i)=>({x:W*(.12+(i%3)*.37)+Math.random()*45,y:H*(.32+Math.floor(i/3)*.17)+Math.random()*30,taken:false}));}
+function rounded(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+function tree(x,y,s=1){ctx.save();ctx.translate(x,y);ctx.fillStyle='#8a5a36';rounded(-7*s,-8*s,14*s,40*s,5*s);for(let i=0;i<3;i++){ctx.fillStyle=['#23834b','#36a653','#64bd4b'][i];ctx.beginPath();ctx.arc((i-1)*15*s,-27*s-(i%2)*12*s,29*s,0,Math.PI*2);ctx.fill()}ctx.restore()}
+function flower(f){if(f.taken)return;ctx.save();ctx.translate(f.x,f.y);ctx.strokeStyle='#31834b';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,15);ctx.stroke();for(let i=0;i<5;i++){let a=i*Math.PI*2/5;ctx.fillStyle='#fff5a8';ctx.beginPath();ctx.arc(Math.cos(a)*6,Math.sin(a)*6,5,0,7);ctx.fill()}ctx.fillStyle='#f3ad36';ctx.beginPath();ctx.arc(0,0,4,0,7);ctx.fill();ctx.restore()}
+function avatar(x,y,emoji,name,color,isPlayer=false){ctx.save();ctx.textAlign='center';ctx.font='bold 12px Arial';ctx.fillStyle='#244c35';ctx.fillText(name,x,y+35);ctx.fillStyle='rgba(25,60,34,.16)';ctx.beginPath();ctx.ellipse(x,y+20,18,6,0,0,7);ctx.fill();ctx.fillStyle=color;rounded(x-11,y+1,22,22,8);ctx.font='27px Arial';ctx.fillText(emoji,x,y+2);if(isPlayer){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y+5,19,0,7);ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 10px Arial';ctx.fillText('את/ה',x,y-26)}ctx.restore()}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#8ed1df');sky.addColorStop(.31,'#c2e8a0');sky.addColorStop(.32,'#9edc61');sky.addColorStop(1,'#75c64b');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+ // distant hills
+ for(let i=0;i<7;i++){ctx.fillStyle=i%2?'#63b77b':'#4ca66d';ctx.beginPath();ctx.arc(i*W/5-30,H*.29,100+(i%3)*25,Math.PI,0);ctx.fill()}
+ // ground texture
+ for(let i=0;i<100;i++){let x=(i*137)%W,y=H*.34+((i*83)%(H*.6));ctx.fillStyle=i%2?'#b7e77888':'#e2f5a055';ctx.beginPath();ctx.ellipse(x,y,2,5,.5,0,7);ctx.fill()}
+ // winding path
+ ctx.strokeStyle='#e6d49a';ctx.lineWidth=Math.max(45,W*.055);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-20,H*.72);ctx.bezierCurveTo(W*.28,H*.53,W*.53,H*.88,W*.73,H*.61);ctx.bezierCurveTo(W*.86,H*.45,W*.94,H*.55,W+20,H*.43);ctx.stroke();
+ ctx.strokeStyle='#f6e8b9';ctx.lineWidth=3;ctx.stroke();
+ // pond
+ ctx.fillStyle='#65c4d4';ctx.beginPath();ctx.ellipse(W*.84,H*.78,W*.105,H*.07,-.1,0,7);ctx.fill();ctx.strokeStyle='#b4edf0';ctx.lineWidth=4;ctx.stroke();
+ // decorative trees
+ for(let i=0;i<13;i++){let x=(i*W/12+30)%W,y=H*(.34+((i*17)%18)/100);tree(x,y,.7+(i%3)*.16)}
+ // shrubs
+ for(let i=0;i<18;i++){let x=(i*97)%W,y=H*(.37+((i*23)%50)/100);ctx.fillStyle=i%2?'#54b64d':'#78c94c';ctx.beginPath();ctx.arc(x,y,10+(i%4)*3,0,7);ctx.fill()}
+ flowers.forEach(flower);
+ // NPCs
+ npcs.forEach((n,i)=>avatar(n.x*W+Math.sin(Date.now()/1700+i)*5,n.y*H,n.emoji,n.name,n.color));
+ avatar(player.x,player.y,'🧑🏻','Moonlight','#4e9dd2',true);
+ // little sign
+ ctx.save();ctx.translate(W*.5,H*.31);ctx.fillStyle='#a76b35';rounded(-62,-24,124,43,8);ctx.fillStyle='#f7e3a4';rounded(-57,-20,114,34,6);ctx.fillStyle='#654525';ctx.textAlign='center';ctx.font='bold 15px Arial';ctx.fillText('העמק הירוק',0,2);ctx.restore();
+ requestAnimationFrame(draw);
+}
+let last=0;function move(t){let dt=Math.min((t-last)/16,2);last=t;let dx=0,dy=0;if(keys.ArrowLeft||keys.a)dx=-1;if(keys.ArrowRight||keys.d)dx=1;if(keys.ArrowUp||keys.w)dy=-1;if(keys.ArrowDown||keys.s)dy=1;if(dx||dy){let l=Math.hypot(dx,dy);player.x+=dx/l*3.1*dt;player.y+=dy/l*3.1*dt;player.x=Math.max(25,Math.min(W-25,player.x));player.y=Math.max(H*.32,Math.min(H-95,player.y));player.face=dx||player.face}requestAnimationFrame(move)}
+function showToast(msg){let el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2200)}
+canvas.addEventListener('click',e=>{let r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let f=flowers.find(a=>!a.taken&&Math.hypot(a.x-x,a.y-y)<30);if(f){f.taken=true;collected++;document.getElementById('questProgress').textContent='נאספו '+collected+' מתוך 3 פרחים';showToast(collected===3?'כל הכבוד! השלמתם את המשימה 🌟':'אספתם פרח נדיר! 🌼');if(collected===3)document.querySelector('.progress i').style.width='100%'}});
+window.addEventListener('keydown',e=>{if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)&&document.activeElement.tagName!=='INPUT')e.preventDefault();keys[e.key]=true});window.addEventListener('keyup',e=>keys[e.key]=false);
+document.getElementById('chatForm').addEventListener('submit',e=>{e.preventDefault();let input=document.getElementById('chatInput'),v=input.value.trim();if(v){showToast('Moonlight: '+v);input.value=''}});
+document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>{let a=b.dataset.action;const messages={map:'המפה המלאה תיפתח בעדכון הבא 🗺️',friends:'רשימת החברים תתווסף בשלב הבא 👥',bag:'התיק שלכם עדיין ריק — בקרוב פריטים חדשים! 🎒',quests:'המשימה הפעילה: מצאו 3 פרחים נדירים 🌼',emote:'Moonlight מנופף/ת לשלום! 👋'};showToast(messages[a]||'בקרוב!');}));
+window.addEventListener('resize',resize);resize();requestAnimationFrame(draw);requestAnimationFrame(move);setTimeout(()=>showToast('ברוכים הבאים ל-EKOLOKO WORLD! 🌿'),500);
+})();
+</script>
+</body>
+</html>
